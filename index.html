@@ -119,8 +119,8 @@ function parse(text) {
   let link;
   if (j) {
     const st = String(j.status || '').toLowerCase();
-    if (st === 'error' || st === 'fail') return { err: j.message || 'API báo lỗi' };
-    link = j.shortenedUrl || j.shortlink || j.short_url || j.url;
+    if (st === 'error' || st === 'fail' || j.success === false) return { err: j.message || j.error || 'API báo lỗi' };
+    link = j.shortenedUrl || j.html || j.shortlink || j.short_url || j.url;
   } else {
     const m = text.match(/https?:\/\/[^\s"'<>]+/);
     link = m && m[0];
