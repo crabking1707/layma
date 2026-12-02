@@ -100,17 +100,21 @@ const CONFIG = {
   layma: '3436e80b8e2230be4a19c350ad0d2ad4',
   link4m: '69b0b29e9f192a135a24406f',
   // Thứ tự người xem vượt (từ ngoài vào trong). Trang sẽ tự bọc từ trong ra ngoài.
-  chain: ['layma', 'link4m', 'layma']
+  chain: ['layma', 'link4m', 'layma'],
+  // Link dự phòng của Layma (tham số link_du_phong). Để trống thì dùng chính link đang rút gọn.
+  laymaBackup: ''
 };
 const APIS = {
-  layma: (k, u) => 'https://api.layma.net/api/admin/shortlink/quicklink?tokenUser=' + k + '&format=json&url=' + encodeURIComponent(u),
+  layma: (k, u) => 'https://api.layma.net/api/admin/shortlink/quicklink?tokenUser=' + k + '&format=json&url=' + encodeURIComponent(u) + '&link_du_phong=' + encodeURIComponent(CONFIG.laymaBackup || u),
   link4m: (k, u) => 'https://link4m.co/api-shorten/v2?api=' + k + '&url=' + encodeURIComponent(u)
 };
 // Gọi thẳng trước; nếu trình duyệt chặn (CORS) thì thử qua proxy công cộng.
 const PROXIES = [
   u => u,
   u => 'https://corsproxy.io/?' + encodeURIComponent(u),
-  u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u)
+  u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
+  u => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u),
+  u => 'https://thingproxy.freeboard.io/fetch/' + u
 ];
 
 const $ = id => document.getElementById(id);
@@ -137,15 +141,19 @@ function parse(text) {
 async function shorten(svc, url) {
   const api = APIS[svc](CONFIG[svc], url);
   const name = svc === 'layma' ? 'Layma' : 'Link4m';
-  for (const p of PROXIES) {
+  const log = [];
+  for (let i = 0; i < PROXIES.length; i++) {
+    const tag = i === 0 ? 'trực tiếp' : 'proxy ' + i;
     try {
-      const r = await fetch(p(api));
-      const out = parse(await r.text());
+      const r = await fetch(PROXIES[i](api));
+      const text = await r.text();
+      const out = parse(text);
       if (out.err) { const e = new Error(name + ': ' + out.err); e.final = true; throw e; }
       if (out.link) return out.link;
-    } catch (e) { if (e.final) throw e; }
+      log.push(tag + ' (HTTP ' + r.status + '): ' + text.replace(/\s+/g, ' ').slice(0, 90));
+    } catch (e) { if (e.final) throw e; log.push(tag + ': bị chặn hoặc lỗi mạng'); }
   }
-  throw new Error('Không rút gọn được bằng ' + name + '. Kiểm tra mạng, API key hoặc link gốc rồi thử lại.');
+  throw new Error('Không rút gọn được bằng ' + name + '. ' + log.join(' | '));
 }
 
 let busy = false;
