@@ -38,6 +38,8 @@ button:disabled{opacity:.55;cursor:wait}
 @keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 25%,transparent)}}
 .msg{margin:0;min-height:22px;font-size:14px;color:var(--muted)}
 .msg.err{color:var(--err)}
+.msg{overflow-wrap:anywhere}
+main>*{min-width:0}
 dialog{width:min(560px,94vw);max-height:84vh;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text)}
 dialog::backdrop{background:rgba(5,10,20,.55)}
 .inner{padding:16px;max-height:84vh;overflow:auto}
@@ -96,26 +98,14 @@ dialog::backdrop{background:rgba(5,10,20,.55)}
 
 <script>
 // ===== Cấu hình =====
+// Dán địa chỉ Cloudflare Worker của bạn (xem worker.js), ví dụ: https://link-proxy.ten-ban.workers.dev
+const WORKER_URL = '';
 const CONFIG = {
-  layma: '3436e80b8e2230be4a19c350ad0d2ad4',
-  link4m: '69b0b29e9f192a135a24406f',
-  // Thứ tự người xem vượt (từ ngoài vào trong). Trang sẽ tự bọc từ trong ra ngoài.
+  // Thứ tự người xem vượt (từ ngoài vào trong). Trang tự bọc từ trong ra ngoài.
   chain: ['layma', 'link4m', 'layma'],
-  // Link dự phòng của Layma (tham số link_du_phong). Để trống thì dùng chính link đang rút gọn.
+  // Link dự phòng của Layma. Để trống thì dùng chính link đang rút gọn.
   laymaBackup: ''
 };
-const APIS = {
-  layma: (k, u) => 'https://api.layma.net/api/admin/shortlink/quicklink?tokenUser=' + k + '&format=json&url=' + encodeURIComponent(u) + '&link_du_phong=' + encodeURIComponent(CONFIG.laymaBackup || u),
-  link4m: (k, u) => 'https://link4m.co/api-shorten/v2?api=' + k + '&url=' + encodeURIComponent(u)
-};
-// Gọi thẳng trước; nếu trình duyệt chặn (CORS) thì thử qua proxy công cộng.
-const PROXIES = [
-  u => u,
-  u => 'https://corsproxy.io/?' + encodeURIComponent(u),
-  u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
-  u => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u),
-  u => 'https://thingproxy.freeboard.io/fetch/' + u
-];
 
 const $ = id => document.getElementById(id);
 const KEY = 'lc_history_v1';
@@ -139,21 +129,17 @@ function parse(text) {
 }
 
 async function shorten(svc, url) {
-  const api = APIS[svc](CONFIG[svc], url);
   const name = svc === 'layma' ? 'Layma' : 'Link4m';
-  const log = [];
-  for (let i = 0; i < PROXIES.length; i++) {
-    const tag = i === 0 ? 'trực tiếp' : 'proxy ' + i;
-    try {
-      const r = await fetch(PROXIES[i](api));
-      const text = await r.text();
-      const out = parse(text);
-      if (out.err) { const e = new Error(name + ': ' + out.err); e.final = true; throw e; }
-      if (out.link) return out.link;
-      log.push(tag + ' (HTTP ' + r.status + '): ' + text.replace(/\s+/g, ' ').slice(0, 90));
-    } catch (e) { if (e.final) throw e; log.push(tag + ': bị chặn hoặc lỗi mạng'); }
-  }
-  throw new Error('Không rút gọn được bằng ' + name + '. ' + log.join(' | '));
+  if (!WORKER_URL) throw new Error('Chưa điền WORKER_URL ở đầu phần script trong index.html.');
+  let api = WORKER_URL + '?svc=' + svc + '&url=' + encodeURIComponent(url);
+  if (svc === 'layma' && CONFIG.laymaBackup) api += '&backup=' + encodeURIComponent(CONFIG.laymaBackup);
+  let text;
+  try { text = await (await fetch(api)).text(); }
+  catch (e) { throw new Error('Không kết nối được tới Worker. Kiểm tra lại WORKER_URL.'); }
+  const out = parse(text);
+  if (out.err) throw new Error(name + ': ' + out.err);
+  if (out.link) return out.link;
+  throw new Error(name + ' trả về: ' + text.replace(/\s+/g, ' ').slice(0, 120));
 }
 
 let busy = false;
