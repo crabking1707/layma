@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tạo link nhúng</title>
+<style>
+:root{--bg:#eef1f5;--card:#fff;--text:#14213d;--muted:#667089;--line:#d9dfe9;--accent:#0b8f7f;--accent-t:#fff;--err:#c8362b;--field:#f7f9fc}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1420;--card:#152033;--text:#e8edf6;--muted:#93a0b8;--line:#2a3850;--accent:#34c3b0;--accent-t:#0d1420;--err:#ff7a6e;--field:#0f1a2b}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:640px;margin:0 auto;padding:18px 16px 6px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}
+main{max-width:640px;margin:0 auto;padding:10px 16px 40px;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+.card label:not(:first-child){margin-top:12px}
+input{width:100%;font:inherit;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-width:0}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);padding:10px 14px}
+button:disabled{opacity:.55;cursor:wait}
+.primary{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:600;width:100%;margin-top:14px;padding:12px}
+.sm{padding:6px 10px;font-size:14px}
+.danger{color:var(--err)}
+.row{display:flex;gap:8px}
+.hint{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:10px;background:var(--accent);color:var(--accent-t);font-size:12px;font-weight:700;text-align:center}
+.chain{display:flex;list-style:none;margin:2px 0 0;padding:0}
+.chain li{flex:1;text-align:center;font-size:13px;color:var(--muted);position:relative;padding-top:24px}
+.chain li::before{content:"";position:absolute;top:7px;left:50%;width:100%;height:2px;background:var(--line)}
+.chain li:last-child::before{display:none}
+.chain li::after{content:"";position:absolute;top:0;left:50%;margin-left:-8px;width:16px;height:16px;border-radius:50%;background:var(--card);border:2px solid var(--line);z-index:1}
+.chain li.run::after{border-color:var(--accent);animation:pulse 1s ease-in-out infinite}
+.chain li.ok{color:var(--text)}
+.chain li.ok::after{background:var(--accent);border-color:var(--accent)}
+.chain li.err::after{background:var(--err);border-color:var(--err)}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 25%,transparent)}}
+.msg{margin:0;min-height:22px;font-size:14px;color:var(--muted)}
+.msg.err{color:var(--err)}
+.msg{overflow-wrap:anywhere}
+main>*{min-width:0}
+dialog{width:min(560px,94vw);max-height:84vh;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text)}
+dialog::backdrop{background:rgba(5,10,20,.55)}
+.inner{padding:16px;max-height:84vh;overflow:auto}
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.dh b{font-size:18px}
+.dt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#hl{list-style:none;margin:0;padding:0}
+#hl li{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;display:grid;gap:10px;background:var(--field)}
+#hl li.empty{color:var(--muted);background:none;border:0;padding:24px 0;text-align:center}
+#hl li b{font-size:17px}
+#hl small{color:var(--muted);margin-top:-6px}
+.lr{display:grid;gap:5px}
+.lr span{font-size:13px;font-weight:600;color:var(--muted)}
+.lr code{display:block;font:14px/1.4 ui-monospace,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.ra{display:flex;gap:8px}
+.ra .cp{flex:1}
+button{min-height:46px}
+.sm{min-height:44px;padding:8px 14px;font-size:15px}
+.primary{min-height:54px;font-size:17px;margin-top:16px}
+input{padding:13px 14px}
+.row input{flex:1}
+.row button{flex:0 0 auto}
+.btns{display:flex;gap:8px;margin-top:10px}
+.btns button{flex:1}
+.btns .solid{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:600}
+#res.done{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}
+.dh{position:sticky;top:0;background:var(--card);padding:0 0 10px;margin:0;z-index:1}
+.dt button{flex:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tạo link nhúng</h1>
+  <button id="hbtn" type="button">Lịch sử<span class="badge" id="hcount">0</span></button>
+</header>
+
+<main>
+  <section class="card">
+    <label for="name">Tên mục</label>
+    <input id="name" placeholder="Ví dụ: Tập 12 - Phim ABC" autocomplete="off">
+    <label for="url">Link gốc</label>
+    <div class="row">
+      <input id="url" type="url" inputmode="url" placeholder="https://..." autocomplete="off">
+      <button id="paste" type="button">Dán</button>
+    </div>
+    <button id="go" class="primary" type="button">Tạo link nhúng</button>
+    <p class="hint">Người xem sẽ vượt lần lượt: Layma, Link4m, Layma, rồi tới link gốc.</p>
+  </section>
+
+  <ol class="chain" id="chain" aria-label="Tiến trình nhúng link">
+    <li>Layma</li><li>Link4m</li><li>Layma</li><li>Link gốc</li>
+  </ol>
+  <p class="msg" id="msg" role="status"></p>
+
+  <section class="card" id="res">
+    <label for="out">Link đã nhúng</label>
+    <input id="out" readonly placeholder="Link sau khi nhúng sẽ hiện ở đây">
+    <div class="btns">
+      <button id="copy" type="button" class="solid">Sao chép link</button>
+      <button id="open" type="button">Mở thử</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <div class="inner">
+    <div class="dh"><b>Lịch sử</b><button id="dclose" type="button" class="sm">Đóng</button></div>
+    <div class="dt">
+      <button id="old" type="button" class="sm">Xoá link cũ (trên 7 ngày)</button>
+      <button id="clr" type="button" class="sm danger">Xoá tất cả</button>
+    </div>
+    <ul id="hl"></ul>
+  </div>
+</dialog>
+
+<script>
+// ===== Cấu hình =====
+// Dán địa chỉ Cloudflare Worker của bạn (xem worker.js), ví dụ: https://link-proxy.ten-ban.workers.dev
+const WORKER_URL = 'https://layma.baohieudeptrai-2009.workers.dev';
+const CONFIG = {
+  // Thứ tự người xem vượt (từ ngoài vào trong). Trang tự bọc từ trong ra ngoài.
+  chain: ['layma', 'link4m', 'layma'],
+  // Link dự phòng của Layma. Để trống thì dùng chính link đang rút gọn.
+  laymaBackup: ''
+};
+
+const $ = id => document.getElementById(id);
+const KEY = 'lc_history_v1';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
+const save = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} };
+
+function msg(t, isErr) { const m = $('msg'); m.textContent = t || ''; m.className = 'msg' + (isErr ? ' err' : ''); }
+
+function parse(text) {
+  let j; try { j = JSON.parse(text); } catch (e) {}
+  let link;
+  if (j) {
+    const st = String(j.status || '').toLowerCase();
+    if (st === 'error' || st === 'fail' || j.success === false) return { err: j.message || j.error || 'API báo lỗi' };
+    link = j.shortenedUrl || j.html || j.shortlink || j.short_url || j.url;
+  } else {
+    const m = text.match(/https?:\/\/[^\s"'<>]+/);
+    link = m && m[0];
+  }
+  return /^https?:\/\//i.test(link || '') ? { link } : {};
+}
+
+async function shorten(svc, url) {
+  const name = svc === 'layma' ? 'Layma' : 'Link4m';
+  if (!WORKER_URL) throw new Error('Chưa điền WORKER_URL ở đầu phần script trong index.html.');
+  let api = WORKER_URL + '?svc=' + svc + '&url=' + encodeURIComponent(url);
+  if (svc === 'layma' && CONFIG.laymaBackup) api += '&backup=' + encodeURIComponent(CONFIG.laymaBackup);
+  let text;
+  try { text = await (await fetch(api)).text(); }
+  catch (e) { throw new Error('Không kết nối được tới Worker. Kiểm tra lại WORKER_URL.'); }
+  const out = parse(text);
+  if (out.err) throw new Error(name + ': ' + out.err);
+  if (out.link) return out.link;
+  throw new Error(name + ' trả về: ' + text.replace(/\s+/g, ' ').slice(0, 120));
+}
+
+let busy = false;
+async function run() {
+  if (busy) return;
+  const name = $('name').value.trim();
+  let url = $('url').value.trim();
+  if (!url) { msg('Hãy nhập link gốc.', 1); return; }
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  try { new URL(url); } catch (e) { msg('Link gốc không hợp lệ.', 1); return; }
+
+  busy = true; $('go').disabled = true; $('out').value = ''; $('res').classList.remove('done'); msg('Đang nhúng link...');
+  const nodes = [...$('chain').children];
+  nodes.forEach(n => n.className = '');
+  nodes[nodes.length - 1].className = 'ok';
+  const n = CONFIG.chain.length;
+  // Bọc từ trong ra ngoài: lớp cuối cùng trong chain được tạo đầu tiên.
+  let cur = url, active = -1;
+  try {
+    for (let i = n - 1; i >= 0; i--) {
+      active = i; nodes[i].className = 'run';
+      cur = await shorten(CONFIG.chain[i], cur);
+      nodes[i].className = 'ok';
+    }
+    $('out').value = cur;
+    $('res').classList.add('done');
+    $('res').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const a = load();
+    a.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, original: url, final: cur, time: Date.now() });
+    save(a); renderHist();
+    msg('Xong. Link đã được lưu vào Lịch sử.');
+  } catch (e) {
+    if (active > -1) nodes[active].className = 'err';
+    msg(e.message || 'Có lỗi xảy ra.', 1);
+  }
+  busy = false; $('go').disabled = false;
+}
+
+async function copy(text, b) {
+  if (!text) return;
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+  if (b) { const o = b.textContent; b.textContent = 'Đã chép'; setTimeout(() => b.textContent = o, 1200); }
+}
+
+const btn = (t, fn, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sm ' + (cls || ''); b.textContent = t; b.onclick = fn; return b; };
+
+function renderHist() {
+  const a = load(), ul = $('hl');
+  $('hcount').textContent = a.length;
+  ul.textContent = '';
+  if (!a.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'Chưa có link nào. Link tạo thành công sẽ hiện ở đây.'; ul.append(li); return; }
+  a.forEach(it => {
+    const li = document.createElement('li');
+    const t = document.createElement('b'); t.textContent = it.name || '(không có tên)';
+    const d = document.createElement('small'); d.textContent = new Date(it.time).toLocaleString('vi-VN');
+    const x = btn('Xoá mục này', () => { save(load().filter(z => z.id !== it.id)); renderHist(); }, 'danger');
+    li.append(t, d, linkRow('Link đã nhúng', it.final, true), linkRow('Link gốc', it.original, false), x);
+    ul.append(li);
+  });
+}
+
+function linkRow(label, url, canOpen) {
+  const w = document.createElement('div'); w.className = 'lr';
+  const l = document.createElement('span'); l.textContent = label;
+  const u = document.createElement('code'); u.textContent = url;
+  const ra = document.createElement('div'); ra.className = 'ra';
+  const c = btn('Sao chép ' + label.toLowerCase(), () => copy(url, c), 'cp');
+  ra.append(c);
+  if (canOpen) ra.append(btn('Mở thử', () => window.open(url, '_blank', 'noopener')));
+  w.append(l, u, ra);
+  return w;
+}
+
+$('go').onclick = run;
+$('url').addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+$('copy').onclick = () => copy($('out').value, $('copy'));
+$('open').onclick = () => { const v = $('out').value; if (v) window.open(v, '_blank', 'noopener'); };
+$('paste').onclick = async () => {
+  try { const t = await navigator.clipboard.readText(); if (t) { $('url').value = t.trim(); msg(''); } }
+  catch (e) { $('url').focus(); msg('Chạm giữ vào ô link gốc rồi chọn Dán.'); }
+};
+$('hbtn').onclick = () => { renderHist(); $('dlg').showModal(); };
+$('dclose').onclick = () => $('dlg').close();
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
+$('old').onclick = () => {
+  const lim = Date.now() - 7 * 864e5;
+  const a = load(), keep = a.filter(z => z.time >= lim);
+  if (keep.length === a.length) { alert('Không có link nào cũ hơn 7 ngày.'); return; }
+  if (confirm('Xoá ' + (a.length - keep.length) + ' link cũ hơn 7 ngày?')) { save(keep); renderHist(); }
+};
+$('clr').onclick = () => { if (load().length && confirm('Xoá toàn bộ lịch sử?')) { save([]); renderHist(); } };
+renderHist();
+</script>
+</body>
+</html>
