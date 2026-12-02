@@ -47,11 +47,27 @@ dialog::backdrop{background:rgba(5,10,20,.55)}
 .dh b{font-size:18px}
 .dt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 #hl{list-style:none;margin:0;padding:0}
-#hl li{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:3px}
-#hl li.empty{color:var(--muted);border:0;padding:20px 0;text-align:center}
-#hl a{color:var(--accent);word-break:break-all}
-#hl small{color:var(--muted);word-break:break-all}
-.ra{display:flex;gap:8px;margin-top:6px}
+#hl li{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;display:grid;gap:10px;background:var(--field)}
+#hl li.empty{color:var(--muted);background:none;border:0;padding:24px 0;text-align:center}
+#hl li b{font-size:17px}
+#hl small{color:var(--muted);margin-top:-6px}
+.lr{display:grid;gap:5px}
+.lr span{font-size:13px;font-weight:600;color:var(--muted)}
+.lr code{display:block;font:14px/1.4 ui-monospace,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.ra{display:flex;gap:8px}
+.ra .cp{flex:1}
+button{min-height:46px}
+.sm{min-height:44px;padding:8px 14px;font-size:15px}
+.primary{min-height:54px;font-size:17px;margin-top:16px}
+input{padding:13px 14px}
+.row input{flex:1}
+.row button{flex:0 0 auto}
+.btns{display:flex;gap:8px;margin-top:10px}
+.btns button{flex:1}
+.btns .solid{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:600}
+#res.done{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}
+.dh{position:sticky;top:0;background:var(--card);padding:0 0 10px;margin:0;z-index:1}
+.dt button{flex:1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -66,7 +82,10 @@ dialog::backdrop{background:rgba(5,10,20,.55)}
     <label for="name">Tên mục</label>
     <input id="name" placeholder="Ví dụ: Tập 12 - Phim ABC" autocomplete="off">
     <label for="url">Link gốc</label>
-    <input id="url" type="url" inputmode="url" placeholder="https://..." autocomplete="off">
+    <div class="row">
+      <input id="url" type="url" inputmode="url" placeholder="https://..." autocomplete="off">
+      <button id="paste" type="button">Dán</button>
+    </div>
     <button id="go" class="primary" type="button">Tạo link nhúng</button>
     <p class="hint">Người xem sẽ vượt lần lượt: Layma, Link4m, Layma, rồi tới link gốc.</p>
   </section>
@@ -76,11 +95,12 @@ dialog::backdrop{background:rgba(5,10,20,.55)}
   </ol>
   <p class="msg" id="msg" role="status"></p>
 
-  <section class="card">
+  <section class="card" id="res">
     <label for="out">Link đã nhúng</label>
-    <div class="row">
-      <input id="out" readonly placeholder="Link sau khi nhúng sẽ hiện ở đây">
-      <button id="copy" type="button">Sao chép</button>
+    <input id="out" readonly placeholder="Link sau khi nhúng sẽ hiện ở đây">
+    <div class="btns">
+      <button id="copy" type="button" class="solid">Sao chép link</button>
+      <button id="open" type="button">Mở thử</button>
     </div>
   </section>
 </main>
@@ -151,7 +171,7 @@ async function run() {
   if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
   try { new URL(url); } catch (e) { msg('Link gốc không hợp lệ.', 1); return; }
 
-  busy = true; $('go').disabled = true; $('out').value = ''; msg('Đang nhúng link...');
+  busy = true; $('go').disabled = true; $('out').value = ''; $('res').classList.remove('done'); msg('Đang nhúng link...');
   const nodes = [...$('chain').children];
   nodes.forEach(n => n.className = '');
   nodes[nodes.length - 1].className = 'ok';
@@ -165,6 +185,8 @@ async function run() {
       nodes[i].className = 'ok';
     }
     $('out').value = cur;
+    $('res').classList.add('done');
+    $('res').scrollIntoView({ behavior: 'smooth', block: 'center' });
     const a = load();
     a.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, original: url, final: cur, time: Date.now() });
     save(a); renderHist();
@@ -193,21 +215,33 @@ function renderHist() {
   a.forEach(it => {
     const li = document.createElement('li');
     const t = document.createElement('b'); t.textContent = it.name || '(không có tên)';
-    const f = document.createElement('a'); f.href = it.final; f.target = '_blank'; f.rel = 'noopener'; f.textContent = it.final;
-    const o = document.createElement('small'); o.textContent = 'Gốc: ' + it.original;
     const d = document.createElement('small'); d.textContent = new Date(it.time).toLocaleString('vi-VN');
-    const ra = document.createElement('div'); ra.className = 'ra';
-    const c = btn('Sao chép', () => copy(it.final, c));
-    const x = btn('Xoá', () => { save(load().filter(z => z.id !== it.id)); renderHist(); }, 'danger');
-    ra.append(c, x);
-    li.append(t, f, o, d, ra);
+    const x = btn('Xoá mục này', () => { save(load().filter(z => z.id !== it.id)); renderHist(); }, 'danger');
+    li.append(t, d, linkRow('Link đã nhúng', it.final, true), linkRow('Link gốc', it.original, false), x);
     ul.append(li);
   });
+}
+
+function linkRow(label, url, canOpen) {
+  const w = document.createElement('div'); w.className = 'lr';
+  const l = document.createElement('span'); l.textContent = label;
+  const u = document.createElement('code'); u.textContent = url;
+  const ra = document.createElement('div'); ra.className = 'ra';
+  const c = btn('Sao chép ' + label.toLowerCase(), () => copy(url, c), 'cp');
+  ra.append(c);
+  if (canOpen) ra.append(btn('Mở thử', () => window.open(url, '_blank', 'noopener')));
+  w.append(l, u, ra);
+  return w;
 }
 
 $('go').onclick = run;
 $('url').addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
 $('copy').onclick = () => copy($('out').value, $('copy'));
+$('open').onclick = () => { const v = $('out').value; if (v) window.open(v, '_blank', 'noopener'); };
+$('paste').onclick = async () => {
+  try { const t = await navigator.clipboard.readText(); if (t) { $('url').value = t.trim(); msg(''); } }
+  catch (e) { $('url').focus(); msg('Chạm giữ vào ô link gốc rồi chọn Dán.'); }
+};
 $('hbtn').onclick = () => { renderHist(); $('dlg').showModal(); };
 $('dclose').onclick = () => $('dlg').close();
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
