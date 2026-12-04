@@ -102,7 +102,7 @@
       color: var(--text);
       padding: 9px 13px;
       border-radius: 10px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -310,11 +310,12 @@
 
     .status-msg {
       margin-top: 10px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       min-height: 20px;
       color: var(--muted);
       line-height: 1.45;
       word-break: break-word;
+      white-space: pre-wrap;
     }
 
     .status-msg.error { color: #fca5a5; }
@@ -703,13 +704,15 @@
       color: #fff;
     }
 
-    /* Proxy Settings Modal */
+    /* Proxy & API Settings Modal */
     .modal {
       position: fixed;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -48%) scale(0.96);
-      width: min(480px, 92vw);
+      width: min(500px, 94vw);
+      max-height: 88vh;
+      overflow-y: auto;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -721,7 +724,7 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
     }
 
     .modal.open {
@@ -742,19 +745,36 @@
     }
 
     .modal-note {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
       line-height: 1.45;
     }
 
     .modal-actions {
       display: flex;
-      gap: 10px;
+      gap: 8px;
     }
 
     .modal-actions button {
       flex: 1;
     }
+
+    .diag-box {
+      background: #09101d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 190px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .diag-box.show { display: block; }
 
     /* Toast */
     .toast {
@@ -795,8 +815,8 @@
     </div>
 
     <div class="header-actions">
-      <button id="openProxyBtn" class="btn-icon" type="button" title="Cài đặt Proxy riêng">
-        Proxy
+      <button id="openProxyBtn" class="btn-icon" type="button" title="Cài đặt Proxy & API">
+        Proxy / API
       </button>
       <button id="openHistoryBtn" class="btn-history" type="button">
         <span>Lịch sử</span>
@@ -888,23 +908,32 @@
     </div>
   </aside>
 
-  <!-- Modal Cài Đặt Proxy Riêng -->
-  <div id="proxyModal" class="modal" role="dialog" aria-label="Cài đặt Proxy">
+  <!-- Modal Cài Đặt Proxy & API -->
+  <div id="proxyModal" class="modal" role="dialog" aria-label="Cài đặt Proxy và API">
     <div class="modal-head">
-      <h3>Cài đặt Proxy riêng (Fix 100% CORS)</h3>
+      <h3>Cài đặt Proxy & Mẫu API Layma</h3>
       <button id="closeProxyBtn" class="btn-close" type="button">&times;</button>
     </div>
-    <p class="modal-note">
-      Dán link <strong>Cloudflare Worker</strong> của bạn vào đây (ví dụ: <code>https://ten-worker.workers.dev/?url=</code>). Proxy riêng giúp cả việc tạo link lẫn kiểm tra lỗi 404 Layma hoạt động chính xác 100%.
-    </p>
+
     <div class="field">
-      <label for="proxyInput">Đường dẫn Proxy</label>
-      <input id="proxyInput" type="url" placeholder="https://.../?url=" autocomplete="off" />
+      <label for="proxyInput">Đường dẫn Cloudflare Worker Proxy (đã gắn sẵn)</label>
+      <input id="proxyInput" type="url" placeholder="https://...workers.dev/?url=" autocomplete="off" />
     </div>
+
+    <div class="field">
+      <label for="laymaTplInput">Mẫu URL API Layma (để trống = tự dò nhiều kiểu)</label>
+      <input id="laymaTplInput" type="text" placeholder="VD: https://api.layma.net/...?tokenUser={TOKEN}&url={URL}" autocomplete="off" />
+      <p class="modal-note">
+        Nếu Layma báo 404, mở trang <strong>layma.net → Công cụ → API / Quick Link</strong>, copy đường link mẫu dán vào đây (thay link đích bằng <code>{URL}</code> hoặc để nguyên link mẫu như <code>https://yourdestinationlink.com</code>, web tự thay).
+      </p>
+    </div>
+
     <div class="modal-actions">
-      <button id="clearProxyBtn" class="btn-sm del" type="button">Xoá Proxy</button>
-      <button id="saveProxyBtn" class="btn-primary" type="button" style="padding:10px 14px;font-size:0.9rem;">Lưu Proxy</button>
+      <button id="testApiBtn" class="btn-sm chk" type="button" style="padding:10px;">Test API ngay</button>
+      <button id="saveProxyBtn" class="btn-primary" type="button" style="padding:10px 14px;font-size:0.9rem;">Lưu cài đặt</button>
     </div>
+
+    <div id="diagBox" class="diag-box"></div>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -927,12 +956,12 @@
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
     // =========================================================================
-    // 1. CẤU HÌNH API & FIREBASE
+    // 1. CẤU HÌNH API, PROXY & FIREBASE (ĐÃ ĐIỀN SẴN)
     // =========================================================================
     const API_CONFIG = {
       LAYMA_TOKEN: "3436e80b8e2230be4a19c350ad0d2ad4",
       LINK4M_TOKEN: "69b0b29e9f192a135a24406f",
-      DEFAULT_CUSTOM_PROXY: ""
+      DEFAULT_CUSTOM_PROXY: "https://layma.baohieudeptrai-2009.workers.dev/?url="
     };
 
     const FIREBASE_CONFIG = {
@@ -947,6 +976,7 @@
 
     const LOCAL_STORAGE_KEY = "link_wrapper_3layer_history_v1";
     const PROXY_STORAGE_KEY = "link_wrapper_custom_proxy_v1";
+    const LAYMA_TPL_STORAGE_KEY = "link_wrapper_layma_tpl_v1";
     const MAX_LAYMA_RETRIES = 3;
 
     // =========================================================================
@@ -975,8 +1005,10 @@
       closeProxyBtn: document.getElementById("closeProxyBtn"),
       proxyModal: document.getElementById("proxyModal"),
       proxyInput: document.getElementById("proxyInput"),
+      laymaTplInput: document.getElementById("laymaTplInput"),
       saveProxyBtn: document.getElementById("saveProxyBtn"),
-      clearProxyBtn: document.getElementById("clearProxyBtn"),
+      testApiBtn: document.getElementById("testApiBtn"),
+      diagBox: document.getElementById("diagBox"),
       overlay: document.getElementById("overlay"),
       drawer: document.getElementById("drawer"),
       historyCount: document.getElementById("historyCount"),
@@ -990,14 +1022,18 @@
     let db = null;
     let useFirebase = false;
     let historyItems = [];
-    let currentRecord = null; // Bản ghi đang hiển thị ở Thanh 2
-    const itemHealthMap = new Map(); // id -> { state: 'ok'|'warn'|'err'|'busy', text: string }
+    let currentRecord = null;
+    const itemHealthMap = new Map();
 
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
     function getCustomProxy() {
       const saved = (localStorage.getItem(PROXY_STORAGE_KEY) || "").trim();
       return saved || (API_CONFIG.DEFAULT_CUSTOM_PROXY || "").trim();
+    }
+
+    function getCustomLaymaTemplate() {
+      return (localStorage.getItem(LAYMA_TPL_STORAGE_KEY) || "").trim();
     }
 
     function normalizeProxyPrefix(raw) {
@@ -1014,11 +1050,11 @@
     function updateProxyBadge() {
       const proxy = getCustomProxy();
       el.openProxyBtn.classList.toggle("has-proxy", Boolean(proxy));
-      el.openProxyBtn.textContent = proxy ? "Proxy ✓" : "Proxy";
+      el.openProxyBtn.textContent = proxy ? "Proxy ✓" : "Proxy / API";
     }
 
     // =========================================================================
-    // 3. KẾT NỐI FIREBASE (TỰ ĐỘNG CHUYỂN LOCAL NẾU RULES CHƯA MỞ)
+    // 3. KẾT NỐI FIREBASE
     // =========================================================================
     function initDatabase() {
       const isConfigured = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
@@ -1158,9 +1194,9 @@
     }
 
     // =========================================================================
-    // 4. GỌI API LAYMA & LINK4M + KIỂM TRA TRẠNG THÁI LINK LAYMA
+    // 4. GỌI API LAYMA & LINK4M (HIỆN RÕ LỖI GỐC + TỰ DÒ NHIỀU ENDPOINT)
     // =========================================================================
-    async function fetchRawResponse(url, ms = 9000) {
+    async function fetchRawResponse(url, ms = 12000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), ms);
       try {
@@ -1172,94 +1208,155 @@
       }
     }
 
-    async function fetchWithTimeout(url, ms = 9000) {
-      const r = await fetchRawResponse(url, ms);
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      return r.text;
+    function shortSnippet(text = "", max = 160) {
+      const clean = String(text)
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      return clean.length > max ? clean.slice(0, max) + "..." : clean;
     }
 
-    function extractShortUrl(rawText, providerName) {
+    function extractShortUrl(rawText, providerName, httpStatus = 200) {
       let text = rawText.trim();
       try {
         const outer = JSON.parse(text);
         if (outer && typeof outer.contents === "string" && outer.status) {
+          httpStatus = Number(outer.status.http_code || httpStatus);
           text = outer.contents.trim();
         }
       } catch {}
 
+      // Thử đọc JSON trước (kể cả khi HTTP 4xx) để lấy đúng thông báo lỗi của API
+      let parsed = null;
+      try {
+        parsed = JSON.parse(text);
+      } catch {}
+
+      if (parsed && typeof parsed === "object") {
+        const candidate =
+          parsed.html ||
+          parsed.shortenedUrl ||
+          parsed.shortlink ||
+          parsed.short_url ||
+          parsed.url ||
+          parsed.link ||
+          parsed?.data?.shortenedUrl ||
+          parsed?.data?.html ||
+          parsed?.data?.url;
+
+        if (typeof candidate === "string" && /^https?:\/\//i.test(candidate.trim())) {
+          return candidate.trim();
+        }
+
+        const errMsg = parsed.message || parsed.error || parsed.msg || JSON.stringify(parsed).slice(0, 160);
+        throw new Error(`HTTP_${httpStatus}:${providerName} trả lời (HTTP ${httpStatus}): ${errMsg}`);
+      }
+
+      if (httpStatus >= 400) {
+        throw new Error(`HTTP_${httpStatus}:${providerName} HTTP ${httpStatus} — ${shortSnippet(text) || "(rỗng)"}`);
+      }
+
       if (/^<!doctype html|^<html/i.test(text)) {
-        throw new Error(`${providerName} trả về trang HTML (bị Cloudflare hoặc proxy chặn)`);
+        throw new Error(`HTML_ERR:${providerName} trả về trang HTML (${shortSnippet(text, 90)})`);
       }
 
       if (/^https?:\/\/\S+$/i.test(text)) {
         return text;
       }
 
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch {
-        const match = text.match(/https?:\/\/[^\s"'<>]+/i);
-        if (match) return match[0];
-        throw new Error(`${providerName} dữ liệu không hợp lệ`);
-      }
+      const match = text.match(/https?:\/\/[^\s"'<>]+/i);
+      if (match) return match[0];
 
-      const candidate =
-        data.html ||
-        data.shortenedUrl ||
-        data.shortlink ||
-        data.short_url ||
-        data.url ||
-        data.link ||
-        data?.data?.shortenedUrl ||
-        data?.data?.html ||
-        data?.data?.url;
-
-      if (typeof candidate === "string" && /^https?:\/\//i.test(candidate.trim())) {
-        return candidate.trim();
-      }
-
-      const errMsg = data.message || data.error || JSON.stringify(data).slice(0, 120);
-      throw new Error(`API_ERR:${providerName} báo lỗi: ${errMsg}`);
+      throw new Error(`PARSE_ERR:${providerName} phản hồi lạ: ${shortSnippet(text, 120)}`);
     }
 
     async function callShortenerApi(targetUrls, providerName) {
       const urls = Array.isArray(targetUrls) ? targetUrls : [targetUrls];
       const customProxy = normalizeProxyPrefix(getCustomProxy());
-      const errors = [];
+      const detailedErrors = [];
 
-      for (const targetUrl of urls) {
-        const candidates = [];
-
-        if (customProxy) {
-          candidates.push({ name: "Proxy riêng", url: customProxy + encodeURIComponent(targetUrl), timeout: 15000 });
-        }
-
-        candidates.push(
-          { name: "Trực tiếp", url: targetUrl, timeout: 5000 },
-          { name: "AllOrigins(get)", url: "https://api.allorigins.win/get?url=" + encodeURIComponent(targetUrl), timeout: 9000 },
-          { name: "CorsProxy", url: "https://corsproxy.io/?url=" + encodeURIComponent(targetUrl), timeout: 8000 },
-          { name: "CodeTabs", url: "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(targetUrl), timeout: 8000 },
-          { name: "AllOrigins(raw)", url: "https://api.allorigins.win/raw?url=" + encodeURIComponent(targetUrl), timeout: 8000 }
-        );
-
-        for (const item of candidates) {
+      // Ưu tiên chạy tất cả endpoint qua Proxy riêng trước (nhanh & chính xác nhất)
+      if (customProxy) {
+        for (const targetUrl of urls) {
+          const shortEndpoint = targetUrl.split("?")[0];
           try {
-            const raw = await fetchWithTimeout(item.url, item.timeout);
-            return extractShortUrl(raw, providerName);
+            const r = await fetchRawResponse(customProxy + encodeURIComponent(targetUrl), 15000);
+            return extractShortUrl(r.text, providerName, r.status);
           } catch (err) {
-            const msg = err?.message || String(err);
-            if (msg.startsWith("API_ERR:")) {
-              throw new Error(msg.replace("API_ERR:", ""));
+            const msg = (err?.message || String(err)).replace(/^[A-Z0-9_]+:/, "");
+            detailedErrors.push(`[${shortEndpoint}] → ${msg}`);
+          }
+        }
+      } else {
+        // Nếu chưa có Proxy riêng mới thử trực tiếp + proxy công khai
+        for (const targetUrl of urls) {
+          const candidates = [
+            { name: "Trực tiếp", url: targetUrl, timeout: 5000 },
+            { name: "AllOrigins", url: "https://api.allorigins.win/get?url=" + encodeURIComponent(targetUrl), timeout: 9000 },
+            { name: "CorsProxy", url: "https://corsproxy.io/?url=" + encodeURIComponent(targetUrl), timeout: 8000 }
+          ];
+          for (const item of candidates) {
+            try {
+              const r = await fetchRawResponse(item.url, item.timeout);
+              return extractShortUrl(r.text, providerName, r.status);
+            } catch (err) {
+              const msg = (err?.message || String(err)).replace(/^[A-Z0-9_]+:/, "");
+              detailedErrors.push(`${item.name}: ${msg}`);
             }
-            errors.push(`${item.name}: ${msg}`);
           }
         }
       }
 
       throw new Error(
-        `Không kết nối được ${providerName} do CORS/timeout. Hãy bấm nút "Proxy" ở góc trên để dán link Cloudflare Worker riêng. (${errors.slice(0, 2).join(" | ")})`
+        `Lỗi ${providerName}:\n• ` + detailedErrors.slice(0, 3).join("\n• ")
       );
+    }
+
+    function buildLaymaUrls(urlToWrap) {
+      const token = encodeURIComponent(API_CONFIG.LAYMA_TOKEN);
+      const encUrl = encodeURIComponent(urlToWrap);
+      const customTpl = getCustomLaymaTemplate();
+
+      if (customTpl) {
+        let built = customTpl
+          .replace(/\{TOKEN\}/gi, token)
+          .replace(/\{URL\}/gi, encUrl);
+
+        // Nếu người dùng dán nguyên link mẫu từ Layma không có {URL}
+        if (!/\{URL\}/i.test(customTpl)) {
+          if (/([?&]url=)[^&]*/i.test(built)) {
+            built = built.replace(/([?&]url=)[^&]*/i, `$1${encUrl}`);
+          } else {
+            built += (built.includes("?") ? "&" : "?") + "url=" + encUrl;
+          }
+        }
+        return [built];
+      }
+
+      // Danh sách các mẫu endpoint Layma để tự dò khi 1 đường dẫn trả 404
+      return [
+        `https://api.layma.net/api/admin/shortlink/quicklink?tokenUser=${token}&format=json&url=${encUrl}`,
+        `https://api.layma.net/api/admin/shortlink/quicklink?tokenUser=${token}&url=${encUrl}`,
+        `https://api.layma.net/api/shortlink/quicklink?tokenUser=${token}&format=json&url=${encUrl}`,
+        `https://layma.net/api/admin/shortlink/quicklink?tokenUser=${token}&format=json&url=${encUrl}`,
+        `https://api.layma.net/api/admin/shortlink/quicklink?tokenUser=${token}&format=text&url=${encUrl}`,
+        `https://layma.net/quicklink?tokenUser=${token}&format=json&url=${encUrl}`,
+        `https://layma.net/api?api=${token}&url=${encUrl}`
+      ];
+    }
+
+    async function shortenLayma(urlToWrap) {
+      return callShortenerApi(buildLaymaUrls(urlToWrap), "Layma");
+    }
+
+    async function shortenLink4m(urlToWrap) {
+      const token = encodeURIComponent(API_CONFIG.LINK4M_TOKEN);
+      const encUrl = encodeURIComponent(urlToWrap);
+      const apiUrls = [
+        `https://link4m.co/api-shorten/v2?api=${token}&url=${encUrl}`,
+        `https://link4m.com/api-shorten/v2?api=${token}&url=${encUrl}`
+      ];
+      return callShortenerApi(apiUrls, "Link4m");
     }
 
     // Dò phản hồi thực (giữ đúng HTTP status 404/200) để kiểm tra link Layma sống hay chết
@@ -1285,12 +1382,6 @@
         },
         {
           type: "direct_or_worker",
-          name: "CorsProxy",
-          url: "https://corsproxy.io/?url=" + encodeURIComponent(targetUrl),
-          timeout: 8000
-        },
-        {
-          type: "direct_or_worker",
           name: "Trực tiếp",
           url: targetUrl,
           timeout: 5000
@@ -1300,7 +1391,6 @@
       for (const att of attempts) {
         try {
           const r = await fetchRawResponse(att.url, att.timeout);
-
           if (att.type === "allorigins_get") {
             if (!r.ok) continue;
             const parsed = JSON.parse(r.text);
@@ -1312,16 +1402,8 @@
               source: att.name
             };
           }
-
-          // Nếu là proxy công khai bị rate-limit 403/429/502/503 thì bỏ qua thử nguồn khác
-          if (att.name === "CorsProxy" && [403, 429, 502, 503].includes(r.status)) {
-            continue;
-          }
-
           return { status: r.status, text: r.text, source: att.name };
-        } catch {
-          // Thử nguồn tiếp theo
-        }
+        } catch {}
       }
 
       return null;
@@ -1337,7 +1419,6 @@
       const text = probeRes.text || "";
       const lower = text.toLowerCase();
 
-      // Bỏ qua nếu gặp trang xác minh bot Cloudflare (không kết luận nhầm là chết)
       if (
         lower.includes("just a moment...") ||
         lower.includes("cf-browser-verification") ||
@@ -1346,7 +1427,6 @@
         return "CF_BLOCK";
       }
 
-      // Kiểm tra JSON lỗi từ API Layma
       try {
         const j = JSON.parse(text);
         if (
@@ -1360,7 +1440,6 @@
         }
       } catch {}
 
-      // Kiểm tra dấu hiệu 404 / không tồn tại trong HTML
       const deadPatterns = [
         /<title>[^<]*(404|not found|không tìm thấy|không tồn tại)[^<]*<\/title>/i,
         /link\s*(này\s*)?(không\s*tồn\s*tại|đã\s*(bị\s*)?xóa|đã\s*hết\s*hạn|không\s*hợp\s*lệ)/i,
@@ -1384,7 +1463,6 @@
       return null;
     }
 
-    // Kiểm tra 1 link Layma (kể cả tầng /api/traffic/go/... nếu phát hiện trong trang)
     async function verifySingleLaymaLink(laymaUrl) {
       if (!laymaUrl || !/^https?:\/\//i.test(laymaUrl)) {
         return { state: "dead", reason: "Đường dẫn Layma rỗng hoặc không hợp lệ" };
@@ -1392,7 +1470,7 @@
 
       const probe = await probeUrlStatus(laymaUrl);
       if (!probe) {
-        return { state: "unknown", reason: "Không thể kết nối kiểm tra (nên cài Proxy riêng)" };
+        return { state: "unknown", reason: "Không thể kết nối kiểm tra" };
       }
 
       const deadReason = detectLaymaDeadReason(probe);
@@ -1403,7 +1481,6 @@
         return { state: "dead", reason: deadReason };
       }
 
-      // Kiểm tra thêm tầng /api/traffic/go/<hash> nếu có xuất hiện trong HTML/JSON trả về
       const trafficMatch = (probe.text || "").match(
         /https?:\/\/api\.layma\.net\/api\/traffic\/go\/[a-zA-Z0-9_-]+|\/api\/traffic\/go\/[a-zA-Z0-9_-]+/i
       );
@@ -1427,7 +1504,6 @@
       if (attempt <= 1) return url;
       try {
         const u = new URL(url);
-        // Dùng hash fragment để không làm hỏng chữ ký/query của link gốc (MediaFire, Drive...)
         u.hash = `v${Date.now().toString(36)}${attempt}`;
         return u.toString();
       } catch {
@@ -1435,18 +1511,9 @@
       }
     }
 
-    async function shortenLayma(urlToWrap) {
-      const apiUrl = `https://api.layma.net/api/admin/shortlink/quicklink?tokenUser=${encodeURIComponent(
-        API_CONFIG.LAYMA_TOKEN
-      )}&format=json&url=${encodeURIComponent(urlToWrap)}`;
-      return callShortenerApi(apiUrl, "Layma");
-    }
-
-    // Tạo link Layma kèm tự kiểm tra & tự đổi mới nếu lỗi
     async function shortenLaymaVerified(urlToWrap, layerLabel, shouldVerify, onStatus) {
       let lastUrl = "";
       let lastReason = "";
-
       const maxTries = shouldVerify ? MAX_LAYMA_RETRIES : 1;
 
       for (let attempt = 1; attempt <= maxTries; attempt++) {
@@ -1467,28 +1534,14 @@
         await sleep(500);
         const check = await verifySingleLaymaLink(createdUrl);
 
-        if (check.state === "ok") {
+        if (check.state === "ok" || check.state === "unknown") {
           return { url: createdUrl, check, attempts: attempt };
         }
 
-        if (check.state === "unknown") {
-          // Không kết nối kiểm tra được (CORS/CF) -> vẫn giữ link để không kẹt luồng
-          return { url: createdUrl, check, attempts: attempt };
-        }
-
-        // Bị lỗi (404 / không tồn tại / hết hạn) -> thử tạo lại
         lastReason = check.reason;
       }
 
       throw new Error(`${layerLabel} bị lỗi sau ${MAX_LAYMA_RETRIES} lần thử (${lastReason}). Link cuối: ${lastUrl}`);
-    }
-
-    async function shortenLink4m(urlToWrap) {
-      const apiUrls = [
-        `https://link4m.co/api-shorten/v2?api=${encodeURIComponent(API_CONFIG.LINK4M_TOKEN)}&url=${encodeURIComponent(urlToWrap)}`,
-        `https://link4m.com/api-shorten/v2?api=${encodeURIComponent(API_CONFIG.LINK4M_TOKEN)}&url=${encodeURIComponent(urlToWrap)}`
-      ];
-      return callShortenerApi(apiUrls, "Link4m");
     }
 
     // =========================================================================
@@ -1580,7 +1633,6 @@
       resetSteps();
 
       try {
-        // Lớp 1 (trong cùng): Layma bọc Link gốc + tự kiểm tra
         el.step1.classList.add("active");
         setStatus("Đang tạo lớp 1/3 (Layma → Link gốc)...");
         const r1 = await shortenLaymaVerified(originUrl, "Bước 1 (Layma trong)", autoVerify, setStatus);
@@ -1588,19 +1640,16 @@
         el.step1.classList.remove("active");
         el.step1.classList.add(r1.check.state === "unknown" ? "warn" : "done");
 
-        // Lớp 2 (giữa): Link4m bọc Layma lớp 1
         el.step2.classList.add("active");
         setStatus("Đang tạo lớp 2/3 (Link4m → Layma lớp 1)...");
         const layer2Link4m = await shortenLink4m(layer1Layma);
         el.step2.classList.remove("active");
         el.step2.classList.add("done");
 
-        // Độ trễ 2 giây giữa Link4m và Layma lần 2
         el.step3.classList.add("active");
         setStatus("Đang chờ 2 giây trước khi tạo lớp 3/3 (Layma lần 2)...");
         await sleep(2000);
 
-        // Lớp 3 (ngoài cùng): Layma lần 2 bọc Link4m + tự kiểm tra
         setStatus("Đang tạo lớp 3/3 (Layma ngoài → Link4m)...");
         const r3 = await shortenLaymaVerified(layer2Link4m, "Bước 3 (Layma ngoài)", autoVerify, setStatus);
         const finalLink = r3.url;
@@ -1622,12 +1671,12 @@
         if (autoVerify) {
           if (r1.check.state === "ok" && r3.check.state === "ok") {
             const retryNote = (r1.attempts > 1 || r3.attempts > 1)
-              ? ` (đã tự thay link lỗi thành công)`
+              ? " (đã tự thay link lỗi thành công)"
               : "";
             setCheckBanner(`✓ Đã kiểm tra cả 2 tầng Layma đều hoạt động tốt${retryNote}.`, "ok");
             itemHealthMap.set(saved.id, { state: "ok", text: `✓ Cả 2 tầng Layma OK${retryNote}` });
           } else if (r1.check.state === "unknown" || r3.check.state === "unknown") {
-            setCheckBanner("⚠ Đã tạo xong nhưng không thể tự kiểm tra do bị chặn CORS/Cloudflare. Nên dán Proxy riêng để kiểm tra chính xác.", "warn");
+            setCheckBanner("⚠ Đã tạo xong nhưng Cloudflare chặn bước kiểm tra tự động.", "warn");
           }
         }
 
@@ -1652,7 +1701,6 @@
     // 6. KIỂM TRA & TỰ ĐỘNG THAY LINK LAYMA MỚI CHO MỤC ĐÃ TẠO
     // =========================================================================
     async function rebuildItemLayers(item, rebuildMode, onProgress) {
-      // rebuildMode: "outer_only" (chỉ thay Layma ngoài) | "full" (tạo lại cả 3 lớp từ gốc)
       const autoVerify = el.autoVerifyToggle.checked;
 
       if (rebuildMode === "outer_only" && item.layer2Link4m) {
@@ -1663,7 +1711,6 @@
         return { ...item, ...patch, replacedType: "Layma ngoài" };
       }
 
-      // Tạo lại toàn bộ 3 lớp từ link gốc (khi Layma trong lỗi hoặc đổi mới toàn bộ)
       if (!item.originUrl) {
         throw new Error("Không có link gốc để tạo lại.");
       }
@@ -1717,25 +1764,20 @@
           return { status: "replaced", updated };
         }
 
-        // Bước A: Kiểm tra Layma lớp trong (nếu có) — đây là tầng hay bị 404 nhất
         let innerRes = { state: "ok", reason: "Không có dữ liệu lớp trong" };
         if (item.layer1Layma) {
           report("Đang kiểm tra Layma lớp trong...", "warn");
           innerRes = await verifySingleLaymaLink(item.layer1Layma);
         }
 
-        // Bước B: Kiểm tra Layma lớp ngoài
         report("Đang kiểm tra Layma lớp ngoài...", "warn");
         const outerRes = await verifySingleLaymaLink(item.finalLink);
 
-        // Nếu cả 2 đều OK
         if (innerRes.state === "ok" && outerRes.state === "ok") {
-          const okText = "✓ Cả 2 tầng Layma đều hoạt động tốt (không lỗi 404).";
-          report(okText, "ok");
+          report("✓ Cả 2 tầng Layma đều hoạt động tốt (không lỗi 404).", "ok");
           return { status: "ok" };
         }
 
-        // Nếu lớp trong chết -> phải tạo lại cả 3 lớp
         if (innerRes.state === "dead") {
           report(`✕ Layma lớp trong lỗi (${innerRes.reason}) → Đang tự động thay link mới...`, "warn");
           const updated = await rebuildItemLayers(item, "full", (msg) => report("↻ " + msg, "warn"));
@@ -1747,7 +1789,6 @@
           return { status: "replaced", updated };
         }
 
-        // Nếu chỉ lớp ngoài chết -> chỉ cần thay Layma lớp ngoài
         if (outerRes.state === "dead") {
           report(`✕ Layma lớp ngoài lỗi (${outerRes.reason}) → Đang tự động thay Layma ngoài mới...`, "warn");
           const updated = await rebuildItemLayers(item, "outer_only", (msg) => report("↻ " + msg, "warn"));
@@ -1759,9 +1800,8 @@
           return { status: "replaced", updated };
         }
 
-        // Trường hợp unknown (bị CORS / Cloudflare chặn kiểm tra)
         const reason = outerRes.state === "unknown" ? outerRes.reason : innerRes.reason;
-        report(`⚠ Không kiểm tra được tự động (${reason}). Bạn có thể bấm "Đổi mới" hoặc cài Proxy riêng.`, "warn");
+        report(`⚠ Không kiểm tra được tự động (${reason}). Bạn có thể bấm "Đổi mới".`, "warn");
         return { status: "unknown" };
       } catch (err) {
         const msg = `✕ Lỗi khi thay link mới: ${err.message || err}`;
@@ -1779,10 +1819,7 @@
 
       el.checkAllHistoryBtn.disabled = true;
       const snapshot = [...historyItems];
-      let okCount = 0;
-      let replacedCount = 0;
-      let unknownCount = 0;
-      let errCount = 0;
+      let okCount = 0, replacedCount = 0, unknownCount = 0, errCount = 0;
 
       try {
         for (let i = 0; i < snapshot.length; i++) {
@@ -1804,7 +1841,61 @@
     }
 
     // =========================================================================
-    // 7. HIỂN THỊ LỊCH SỬ & TIỆN ÍCH
+    // 7. CÔNG CỤ TEST API CHẨN ĐOÁN NHANH
+    // =========================================================================
+    async function runApiDiagnostics() {
+      const proxy = normalizeProxyPrefix(el.proxyInput.value.trim() || getCustomProxy());
+      el.diagBox.classList.add("show");
+      el.diagBox.textContent = "Đang kiểm tra kết nối Worker → Layma & Link4m...\n";
+      el.testApiBtn.disabled = true;
+
+      const log = (line) => {
+        el.diagBox.textContent += line + "\n";
+        el.diagBox.scrollTop = el.diagBox.scrollHeight;
+      };
+
+      try {
+        const testTarget = "https://google.com";
+        const laymaUrls = buildLaymaUrls(testTarget);
+        log(`Proxy: ${proxy || "(chưa có)"}`);
+        log("--- Test Layma ---");
+        let foundLayma = false;
+        for (const u of laymaUrls) {
+          const reqUrl = proxy ? proxy + encodeURIComponent(u) : u;
+          try {
+            const r = await fetchRawResponse(reqUrl, 10000);
+            log(`HTTP ${r.status} | ${u.split("?")[0]}`);
+            log(`↳ ${shortSnippet(r.text, 180)}`);
+            try {
+              const okUrl = extractShortUrl(r.text, "Layma", r.status);
+              log(`✓ Layma OK: ${okUrl}`);
+              foundLayma = true;
+              break;
+            } catch {}
+          } catch (e) {
+            log(`✕ Lỗi mạng (${u.split("?")[0]}): ${e.message}`);
+          }
+        }
+        if (!foundLayma) {
+          log("⚠ Chưa tìm thấy endpoint Layma hợp lệ. Hãy kiểm tra Token hoặc dán Mẫu URL API Layma ở trên.");
+        }
+
+        log("\n--- Test Link4m ---");
+        const l4Url = `https://link4m.co/api-shorten/v2?api=${encodeURIComponent(API_CONFIG.LINK4M_TOKEN)}&url=${encodeURIComponent(testTarget)}`;
+        try {
+          const r = await fetchRawResponse(proxy ? proxy + encodeURIComponent(l4Url) : l4Url, 10000);
+          log(`HTTP ${r.status} | link4m.co`);
+          log(`↳ ${shortSnippet(r.text, 180)}`);
+        } catch (e) {
+          log(`✕ Lỗi mạng Link4m: ${e.message}`);
+        }
+      } finally {
+        el.testApiBtn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // 8. HIỂN THỊ LỊCH SỬ & TIỆN ÍCH
     // =========================================================================
     function escapeHtml(str = "") {
       return String(str)
@@ -1940,6 +2031,7 @@
     function openProxyModal() {
       closeAllPopups();
       el.proxyInput.value = getCustomProxy();
+      el.laymaTplInput.value = getCustomLaymaTemplate();
       el.proxyModal.classList.add("open");
       el.overlay.classList.add("open");
     }
@@ -1970,24 +2062,23 @@
 
     el.saveProxyBtn.addEventListener("click", () => {
       const val = el.proxyInput.value.trim();
+      const tpl = el.laymaTplInput.value.trim();
       if (val) {
         localStorage.setItem(PROXY_STORAGE_KEY, normalizeProxyPrefix(val));
-        showToast("Đã lưu Proxy riêng!");
       } else {
         localStorage.removeItem(PROXY_STORAGE_KEY);
-        showToast("Đã chuyển về chế độ mặc định");
+      }
+      if (tpl) {
+        localStorage.setItem(LAYMA_TPL_STORAGE_KEY, tpl);
+      } else {
+        localStorage.removeItem(LAYMA_TPL_STORAGE_KEY);
       }
       updateProxyBadge();
+      showToast("Đã lưu cài đặt Proxy & API!");
       closeAllPopups();
     });
 
-    el.clearProxyBtn.addEventListener("click", () => {
-      localStorage.removeItem(PROXY_STORAGE_KEY);
-      el.proxyInput.value = "";
-      updateProxyBadge();
-      showToast("Đã xoá Proxy riêng");
-      closeAllPopups();
-    });
+    el.testApiBtn.addEventListener("click", runApiDiagnostics);
 
     // Start
     updateProxyBadge();
