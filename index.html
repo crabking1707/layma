@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Link Wrapper 3 Lớp — Layma + Link4m + Layma</title>
+  <title>Link Wrapper 3 Lớp — Layma + Link4m + Layma (Auto Check)</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -181,7 +181,7 @@
       display: grid;
       grid-template-columns: 1fr 1.6fr;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     @media (max-width: 640px) {
@@ -217,6 +217,25 @@
 
     input:focus {
       border-color: var(--primary);
+    }
+
+    .auto-check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .auto-check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .btn-primary {
@@ -277,6 +296,12 @@
       background: rgba(16, 185, 129, 0.12);
     }
 
+    .step.warn {
+      border-color: var(--warning);
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.12);
+    }
+
     .step.error {
       border-color: var(--danger);
       color: #fca5a5;
@@ -294,6 +319,7 @@
 
     .status-msg.error { color: #fca5a5; }
     .status-msg.success { color: #6ee7b7; }
+    .status-msg.warn { color: #fcd34d; }
 
     /* Output Bar */
     .output-row {
@@ -302,7 +328,7 @@
       align-items: stretch;
     }
 
-    @media (max-width: 540px) {
+    @media (max-width: 580px) {
       .output-row {
         flex-direction: column;
       }
@@ -317,11 +343,12 @@
     }
 
     .btn-copy,
-    .btn-open {
-      padding: 12px 18px;
+    .btn-open,
+    .btn-check {
+      padding: 12px 15px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -338,6 +365,16 @@
       filter: brightness(1.08);
     }
 
+    .btn-check {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fcd34d;
+    }
+
+    .btn-check:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.28);
+    }
+
     .btn-open {
       background: var(--card-2);
       color: var(--text);
@@ -351,13 +388,44 @@
       border-color: var(--primary);
     }
 
-    .btn-copy:disabled {
+    .btn-copy:disabled,
+    .btn-check:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
 
+    .check-banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      display: none;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .check-banner.show { display: block; }
+    .check-banner.ok {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.1);
+      color: #6ee7b7;
+    }
+    .check-banner.warn {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.1);
+      color: #fcd34d;
+    }
+    .check-banner.err {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.1);
+      color: #fca5a5;
+    }
+
     .layers-detail {
-      margin-top: 14px;
+      margin-top: 12px;
       background: #0f172a;
       border: 1px dashed var(--border);
       border-radius: 10px;
@@ -400,7 +468,7 @@
       top: 0;
       right: 0;
       height: 100%;
-      width: min(440px, 94vw);
+      width: min(460px, 95vw);
       background: var(--card);
       border-left: 1px solid var(--border);
       transform: translateX(100%);
@@ -415,7 +483,7 @@
     }
 
     .drawer-header {
-      padding: 18px 20px;
+      padding: 16px 20px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -442,12 +510,35 @@
       padding: 12px 20px;
       border-bottom: 1px solid var(--border);
       display: flex;
+      flex-direction: column;
       gap: 8px;
     }
 
     .drawer-tools input {
       padding: 9px 12px;
       font-size: 0.88rem;
+    }
+
+    .btn-check-all {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-check-all:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.26);
+    }
+
+    .btn-check-all:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     .history-list {
@@ -473,7 +564,7 @@
       padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .hi-top {
@@ -485,7 +576,7 @@
 
     .hi-name {
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       color: #f8fafc;
       word-break: break-word;
     }
@@ -509,26 +600,75 @@
       word-break: break-all;
     }
 
+    .hi-health {
+      font-size: 0.75rem;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--muted);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .hi-health.ok {
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+    }
+
+    .hi-health.warn {
+      background: rgba(245, 158, 11, 0.12);
+      color: #fcd34d;
+    }
+
+    .hi-health.err {
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+    }
+
     .hi-actions {
-      display: flex;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
       margin-top: 2px;
     }
 
+    @media (max-width: 400px) {
+      .hi-actions {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
     .btn-sm {
-      flex: 1;
-      padding: 7px 10px;
+      padding: 7px 6px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--card-2);
       color: var(--text);
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
+      text-align: center;
     }
 
-    .btn-sm:hover {
+    .btn-sm:hover:not(:disabled) {
       border-color: var(--primary);
+    }
+
+    .btn-sm:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-sm.chk {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    .btn-sm.rep {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.45);
+      color: #93c5fd;
     }
 
     .btn-sm.del {
@@ -537,7 +677,7 @@
       color: #fca5a5;
     }
 
-    .btn-sm.del:hover {
+    .btn-sm.del:hover:not(:disabled) {
       background: var(--danger);
       color: #fff;
     }
@@ -671,7 +811,7 @@
     <section class="bar-card">
       <div class="bar-header">
         <span class="bar-title">1. Nhập File Gốc & Tên Mục</span>
-        <span class="flow-pill">Luồng vượt: Layma → Link4m → Layma → Gốc</span>
+        <span class="flow-pill">Layma → Link4m → (2s) → Layma → Gốc</span>
       </div>
 
       <div class="input-grid">
@@ -684,6 +824,11 @@
           <input id="originUrl" type="url" placeholder="https://..." autocomplete="off" />
         </div>
       </div>
+
+      <label class="auto-check-row">
+        <input id="autoVerifyToggle" type="checkbox" checked />
+        <span>Tự kiểm tra link Layma ngay sau khi tạo — nếu báo 404/lỗi tự tạo link mới (tối đa 3 lần)</span>
+      </label>
 
       <button id="generateBtn" class="btn-primary" type="button">
         Tạo Link Nhúng (Layma + Link4m + Layma)
@@ -702,15 +847,17 @@
     <section class="bar-card">
       <div class="bar-header">
         <span class="bar-title">2. Link Đã Nhúng Trả Về</span>
-        <span class="flow-pill">Tự động lưu vào Lịch sử khi thành công</span>
+        <span class="flow-pill">Tự kiểm tra & thay link mới khi Layma lỗi</span>
       </div>
 
       <div class="output-row">
         <input id="resultUrl" type="text" readonly placeholder="Link sau khi bọc 3 lớp sẽ hiện ở đây..." />
         <button id="copyBtn" class="btn-copy" type="button" disabled>Sao chép</button>
+        <button id="checkCurrentBtn" class="btn-check" type="button" disabled>Kiểm tra Layma</button>
         <a id="openBtn" class="btn-open" href="#" target="_blank" rel="noopener noreferrer" style="pointer-events:none;opacity:.45;">Mở link</a>
       </div>
 
+      <div id="checkBanner" class="check-banner"></div>
       <div id="layersDetail" class="layers-detail"></div>
     </section>
   </main>
@@ -727,6 +874,9 @@
 
     <div class="drawer-tools">
       <input id="searchHistory" type="text" placeholder="Tìm theo tên mục hoặc link..." />
+      <button id="checkAllHistoryBtn" class="btn-check-all" type="button">
+        Kiểm tra tất cả Layma & tự thay link lỗi
+      </button>
     </div>
 
     <div id="historyList" class="history-list">
@@ -745,7 +895,7 @@
       <button id="closeProxyBtn" class="btn-close" type="button">&times;</button>
     </div>
     <p class="modal-note">
-      Dán link <strong>Cloudflare Worker</strong> hoặc <strong>Google Apps Script</strong> của bạn vào đây (ví dụ: <code>https://ten-worker.workers.dev/?url=</code> hoặc <code>https://script.google.com/macros/s/.../exec?url=</code>). Web sẽ ưu tiên gọi qua Proxy này trước để không bao giờ bị lỗi CORS hay timeout.
+      Dán link <strong>Cloudflare Worker</strong> của bạn vào đây (ví dụ: <code>https://ten-worker.workers.dev/?url=</code>). Proxy riêng giúp cả việc tạo link lẫn kiểm tra lỗi 404 Layma hoạt động chính xác 100%.
     </p>
     <div class="field">
       <label for="proxyInput">Đường dẫn Proxy</label>
@@ -766,6 +916,7 @@
       getFirestore,
       collection,
       addDoc,
+      updateDoc,
       deleteDoc,
       doc,
       onSnapshot,
@@ -781,7 +932,6 @@
     const API_CONFIG = {
       LAYMA_TOKEN: "3436e80b8e2230be4a19c350ad0d2ad4",
       LINK4M_TOKEN: "69b0b29e9f192a135a24406f",
-      // Nếu bạn muốn gắn cứng link Cloudflare Worker / Apps Script vào code thì điền vào đây:
       DEFAULT_CUSTOM_PROXY: ""
     };
 
@@ -797,6 +947,7 @@
 
     const LOCAL_STORAGE_KEY = "link_wrapper_3layer_history_v1";
     const PROXY_STORAGE_KEY = "link_wrapper_custom_proxy_v1";
+    const MAX_LAYMA_RETRIES = 3;
 
     // =========================================================================
     // 2. KHỞI TẠO TRẠNG THÁI & DOM
@@ -806,6 +957,7 @@
       dbLabel: document.getElementById("dbLabel"),
       itemName: document.getElementById("itemName"),
       originUrl: document.getElementById("originUrl"),
+      autoVerifyToggle: document.getElementById("autoVerifyToggle"),
       generateBtn: document.getElementById("generateBtn"),
       step1: document.getElementById("step1"),
       step2: document.getElementById("step2"),
@@ -813,7 +965,9 @@
       statusMsg: document.getElementById("statusMsg"),
       resultUrl: document.getElementById("resultUrl"),
       copyBtn: document.getElementById("copyBtn"),
+      checkCurrentBtn: document.getElementById("checkCurrentBtn"),
       openBtn: document.getElementById("openBtn"),
+      checkBanner: document.getElementById("checkBanner"),
       layersDetail: document.getElementById("layersDetail"),
       openHistoryBtn: document.getElementById("openHistoryBtn"),
       closeHistoryBtn: document.getElementById("closeHistoryBtn"),
@@ -828,6 +982,7 @@
       historyCount: document.getElementById("historyCount"),
       historyList: document.getElementById("historyList"),
       searchHistory: document.getElementById("searchHistory"),
+      checkAllHistoryBtn: document.getElementById("checkAllHistoryBtn"),
       clearAllBtn: document.getElementById("clearAllBtn"),
       toast: document.getElementById("toast")
     };
@@ -835,6 +990,10 @@
     let db = null;
     let useFirebase = false;
     let historyItems = [];
+    let currentRecord = null; // Bản ghi đang hiển thị ở Thanh 2
+    const itemHealthMap = new Map(); // id -> { state: 'ok'|'warn'|'err'|'busy', text: string }
+
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
     function getCustomProxy() {
       const saved = (localStorage.getItem(PROXY_STORAGE_KEY) || "").trim();
@@ -930,11 +1089,11 @@
     async function saveRecord(record) {
       if (useFirebase && db) {
         try {
-          await addDoc(collection(db, "shortened_links"), {
+          const ref = await addDoc(collection(db, "shortened_links"), {
             ...record,
             createdAt: serverTimestamp()
           });
-          return;
+          return { id: ref.id, ...record };
         } catch (err) {
           console.error("Lỗi ghi Firestore, chuyển sang lưu máy:", err);
           useFirebase = false;
@@ -943,11 +1102,33 @@
         }
       }
 
-      historyItems.unshift({
+      const localRec = {
         id: "loc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
         ...record
-      });
+      };
+      historyItems.unshift(localRec);
       saveLocalHistory();
+      return localRec;
+    }
+
+    async function updateRecord(id, patch) {
+      if (useFirebase && db && id && !String(id).startsWith("loc_")) {
+        try {
+          await updateDoc(doc(db, "shortened_links", id), {
+            ...patch,
+            updatedAtMs: Date.now()
+          });
+          return;
+        } catch (err) {
+          console.error("Lỗi cập nhật Firestore:", err);
+        }
+      }
+
+      const idx = historyItems.findIndex((i) => i.id === id);
+      if (idx !== -1) {
+        historyItems[idx] = { ...historyItems[idx], ...patch, updatedAtMs: Date.now() };
+        saveLocalHistory();
+      }
     }
 
     async function deleteRecord(id) {
@@ -957,6 +1138,7 @@
         historyItems = historyItems.filter((item) => item.id !== id);
         saveLocalHistory();
       }
+      itemHealthMap.delete(id);
       showToast("Đã xoá link khỏi lịch sử");
     }
 
@@ -971,26 +1153,32 @@
         historyItems = [];
         saveLocalHistory();
       }
+      itemHealthMap.clear();
       showToast("Đã xoá toàn bộ lịch sử");
     }
 
     // =========================================================================
-    // 4. GỌI API LAYMA & LINK4M (XỬ LÝ CORS THÔNG MINH + KIỂM TRA KẾT QUẢ)
+    // 4. GỌI API LAYMA & LINK4M + KIỂM TRA TRẠNG THÁI LINK LAYMA
     // =========================================================================
-    async function fetchWithTimeout(url, ms = 9000) {
+    async function fetchRawResponse(url, ms = 9000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), ms);
       try {
         const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return (await res.text()).trim();
+        const text = (await res.text()).trim();
+        return { status: res.status, ok: res.ok, text };
       } finally {
         clearTimeout(timer);
       }
     }
 
+    async function fetchWithTimeout(url, ms = 9000) {
+      const r = await fetchRawResponse(url, ms);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.text;
+    }
+
     function extractShortUrl(rawText, providerName) {
-      // Bóc vỏ nếu là JSON từ allorigins /get
       let text = rawText.trim();
       try {
         const outer = JSON.parse(text);
@@ -999,7 +1187,6 @@
         }
       } catch {}
 
-      // Chặn trang lỗi HTML Cloudflare / Proxy
       if (/^<!doctype html|^<html/i.test(text)) {
         throw new Error(`${providerName} trả về trang HTML (bị Cloudflare hoặc proxy chặn)`);
       }
@@ -1059,11 +1246,9 @@
         for (const item of candidates) {
           try {
             const raw = await fetchWithTimeout(item.url, item.timeout);
-            const shortUrl = extractShortUrl(raw, providerName);
-            return shortUrl;
+            return extractShortUrl(raw, providerName);
           } catch (err) {
             const msg = err?.message || String(err);
-            // Nếu API thật sự phản hồi lỗi (ví dụ sai token / sai link) thì dừng luôn và báo rõ
             if (msg.startsWith("API_ERR:")) {
               throw new Error(msg.replace("API_ERR:", ""));
             }
@@ -1073,8 +1258,181 @@
       }
 
       throw new Error(
-        `Không kết nối được ${providerName} do trình duyệt chặn CORS và các proxy công khai đều lỗi/timeout. Hãy bấm nút "Proxy" ở góc trên để dán link Cloudflare Worker / Apps Script riêng. (${errors.slice(0, 2).join(" | ")})`
+        `Không kết nối được ${providerName} do CORS/timeout. Hãy bấm nút "Proxy" ở góc trên để dán link Cloudflare Worker riêng. (${errors.slice(0, 2).join(" | ")})`
       );
+    }
+
+    // Dò phản hồi thực (giữ đúng HTTP status 404/200) để kiểm tra link Layma sống hay chết
+    async function probeUrlStatus(targetUrl) {
+      const customProxy = normalizeProxyPrefix(getCustomProxy());
+      const attempts = [];
+
+      if (customProxy) {
+        attempts.push({
+          type: "direct_or_worker",
+          name: "Proxy riêng",
+          url: customProxy + encodeURIComponent(targetUrl),
+          timeout: 12000
+        });
+      }
+
+      attempts.push(
+        {
+          type: "allorigins_get",
+          name: "AllOrigins",
+          url: "https://api.allorigins.win/get?url=" + encodeURIComponent(targetUrl),
+          timeout: 9000
+        },
+        {
+          type: "direct_or_worker",
+          name: "CorsProxy",
+          url: "https://corsproxy.io/?url=" + encodeURIComponent(targetUrl),
+          timeout: 8000
+        },
+        {
+          type: "direct_or_worker",
+          name: "Trực tiếp",
+          url: targetUrl,
+          timeout: 5000
+        }
+      );
+
+      for (const att of attempts) {
+        try {
+          const r = await fetchRawResponse(att.url, att.timeout);
+
+          if (att.type === "allorigins_get") {
+            if (!r.ok) continue;
+            const parsed = JSON.parse(r.text);
+            const httpCode = Number(parsed?.status?.http_code || 0);
+            if (!httpCode) continue;
+            return {
+              status: httpCode,
+              text: String(parsed.contents || ""),
+              source: att.name
+            };
+          }
+
+          // Nếu là proxy công khai bị rate-limit 403/429/502/503 thì bỏ qua thử nguồn khác
+          if (att.name === "CorsProxy" && [403, 429, 502, 503].includes(r.status)) {
+            continue;
+          }
+
+          return { status: r.status, text: r.text, source: att.name };
+        } catch {
+          // Thử nguồn tiếp theo
+        }
+      }
+
+      return null;
+    }
+
+    function detectLaymaDeadReason(probeRes) {
+      if (!probeRes) return null;
+
+      if (probeRes.status === 404 || probeRes.status === 410) {
+        return `HTTP ${probeRes.status} (link không tồn tại / hết hạn)`;
+      }
+
+      const text = probeRes.text || "";
+      const lower = text.toLowerCase();
+
+      // Bỏ qua nếu gặp trang xác minh bot Cloudflare (không kết luận nhầm là chết)
+      if (
+        lower.includes("just a moment...") ||
+        lower.includes("cf-browser-verification") ||
+        lower.includes("enable javascript and cookies to continue")
+      ) {
+        return "CF_BLOCK";
+      }
+
+      // Kiểm tra JSON lỗi từ API Layma
+      try {
+        const j = JSON.parse(text);
+        if (
+          j?.status === 404 ||
+          j?.statusCode === 404 ||
+          j?.success === false ||
+          j?.error === true
+        ) {
+          const msg = j.message || j.error || "API Layma báo lỗi";
+          return `Layma JSON lỗi (${msg})`;
+        }
+      } catch {}
+
+      // Kiểm tra dấu hiệu 404 / không tồn tại trong HTML
+      const deadPatterns = [
+        /<title>[^<]*(404|not found|không tìm thấy|không tồn tại)[^<]*<\/title>/i,
+        /link\s*(này\s*)?(không\s*tồn\s*tại|đã\s*(bị\s*)?xóa|đã\s*hết\s*hạn|không\s*hợp\s*lệ)/i,
+        /liên\s*kết\s*(không\s*tồn\s*tại|đã\s*(bị\s*)?xóa|hết\s*hạn)/i,
+        /shortlink\s*(not\s*found|expired|invalid)/i,
+        /page\s*not\s*found/i,
+        /"status"\s*:\s*404/i,
+        /"statuscode"\s*:\s*404/i
+      ];
+
+      for (const rx of deadPatterns) {
+        if (rx.test(text)) {
+          return "Trang Layma báo không tồn tại / 404 / hết hạn";
+        }
+      }
+
+      if (probeRes.status >= 500) {
+        return `HTTP ${probeRes.status} (lỗi máy chủ Layma)`;
+      }
+
+      return null;
+    }
+
+    // Kiểm tra 1 link Layma (kể cả tầng /api/traffic/go/... nếu phát hiện trong trang)
+    async function verifySingleLaymaLink(laymaUrl) {
+      if (!laymaUrl || !/^https?:\/\//i.test(laymaUrl)) {
+        return { state: "dead", reason: "Đường dẫn Layma rỗng hoặc không hợp lệ" };
+      }
+
+      const probe = await probeUrlStatus(laymaUrl);
+      if (!probe) {
+        return { state: "unknown", reason: "Không thể kết nối kiểm tra (nên cài Proxy riêng)" };
+      }
+
+      const deadReason = detectLaymaDeadReason(probe);
+      if (deadReason === "CF_BLOCK") {
+        return { state: "unknown", reason: "Bị Cloudflare chặn kiểm tra tự động" };
+      }
+      if (deadReason) {
+        return { state: "dead", reason: deadReason };
+      }
+
+      // Kiểm tra thêm tầng /api/traffic/go/<hash> nếu có xuất hiện trong HTML/JSON trả về
+      const trafficMatch = (probe.text || "").match(
+        /https?:\/\/api\.layma\.net\/api\/traffic\/go\/[a-zA-Z0-9_-]+|\/api\/traffic\/go\/[a-zA-Z0-9_-]+/i
+      );
+      if (trafficMatch) {
+        const trafficUrl = trafficMatch[0].startsWith("http")
+          ? trafficMatch[0]
+          : "https://api.layma.net" + trafficMatch[0];
+        const trafficProbe = await probeUrlStatus(trafficUrl);
+        if (trafficProbe) {
+          const tReason = detectLaymaDeadReason(trafficProbe);
+          if (tReason && tReason !== "CF_BLOCK") {
+            return { state: "dead", reason: `Tầng /api/traffic/go/ lỗi: ${tReason}` };
+          }
+        }
+      }
+
+      return { state: "ok", reason: `Hoạt động tốt (HTTP ${probe.status} qua ${probe.source})` };
+    }
+
+    function appendCacheBuster(url, attempt) {
+      if (attempt <= 1) return url;
+      try {
+        const u = new URL(url);
+        // Dùng hash fragment để không làm hỏng chữ ký/query của link gốc (MediaFire, Drive...)
+        u.hash = `v${Date.now().toString(36)}${attempt}`;
+        return u.toString();
+      } catch {
+        return url;
+      }
     }
 
     async function shortenLayma(urlToWrap) {
@@ -1084,6 +1442,47 @@
       return callShortenerApi(apiUrl, "Layma");
     }
 
+    // Tạo link Layma kèm tự kiểm tra & tự đổi mới nếu lỗi
+    async function shortenLaymaVerified(urlToWrap, layerLabel, shouldVerify, onStatus) {
+      let lastUrl = "";
+      let lastReason = "";
+
+      const maxTries = shouldVerify ? MAX_LAYMA_RETRIES : 1;
+
+      for (let attempt = 1; attempt <= maxTries; attempt++) {
+        const targetToWrap = attempt === 1 ? urlToWrap : appendCacheBuster(urlToWrap, attempt);
+        if (attempt > 1) {
+          onStatus(`${layerLabel}: Link cũ lỗi (${lastReason}) → Đang tạo lại lần ${attempt}/${maxTries}...`, "warn");
+          await sleep(1500);
+        }
+
+        const createdUrl = await shortenLayma(targetToWrap);
+        lastUrl = createdUrl;
+
+        if (!shouldVerify) {
+          return { url: createdUrl, check: { state: "skipped", reason: "Tắt tự kiểm tra" }, attempts: attempt };
+        }
+
+        onStatus(`${layerLabel}: Đang kiểm tra link vừa tạo (${createdUrl})...`);
+        await sleep(500);
+        const check = await verifySingleLaymaLink(createdUrl);
+
+        if (check.state === "ok") {
+          return { url: createdUrl, check, attempts: attempt };
+        }
+
+        if (check.state === "unknown") {
+          // Không kết nối kiểm tra được (CORS/CF) -> vẫn giữ link để không kẹt luồng
+          return { url: createdUrl, check, attempts: attempt };
+        }
+
+        // Bị lỗi (404 / không tồn tại / hết hạn) -> thử tạo lại
+        lastReason = check.reason;
+      }
+
+      throw new Error(`${layerLabel} bị lỗi sau ${MAX_LAYMA_RETRIES} lần thử (${lastReason}). Link cuối: ${lastUrl}`);
+    }
+
     async function shortenLink4m(urlToWrap) {
       const apiUrls = [
         `https://link4m.co/api-shorten/v2?api=${encodeURIComponent(API_CONFIG.LINK4M_TOKEN)}&url=${encodeURIComponent(urlToWrap)}`,
@@ -1091,8 +1490,6 @@
       ];
       return callShortenerApi(apiUrls, "Link4m");
     }
-
-    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
     // =========================================================================
     // 5. LUỒNG NHÚNG 3 LỚP: Layma -> Link4m -> (trễ 2 giây) -> Layma
@@ -1104,6 +1501,41 @@
     function setStatus(msg, type = "") {
       el.statusMsg.textContent = msg;
       el.statusMsg.className = "status-msg " + type;
+    }
+
+    function setCheckBanner(msg, type = "") {
+      if (!msg) {
+        el.checkBanner.className = "check-banner";
+        el.checkBanner.textContent = "";
+        return;
+      }
+      el.checkBanner.textContent = msg;
+      el.checkBanner.className = "check-banner show " + type;
+    }
+
+    function displayOutputRecord(rec) {
+      currentRecord = rec;
+      el.resultUrl.value = rec.finalLink || "";
+      el.copyBtn.disabled = !rec.finalLink;
+      el.checkCurrentBtn.disabled = !rec.finalLink;
+
+      if (rec.finalLink) {
+        el.openBtn.href = rec.finalLink;
+        el.openBtn.style.pointerEvents = "auto";
+        el.openBtn.style.opacity = "1";
+      } else {
+        el.openBtn.href = "#";
+        el.openBtn.style.pointerEvents = "none";
+        el.openBtn.style.opacity = "0.45";
+      }
+
+      el.layersDetail.innerHTML = `
+        <div><strong>Lớp 1 (Khách bấm đầu tiên - Layma):</strong> ${escapeHtml(rec.finalLink || "")}</div>
+        <div><strong>Lớp 2 (Chuyển sang - Link4m):</strong> ${escapeHtml(rec.layer2Link4m || "")}</div>
+        <div><strong>Lớp 3 (Chuyển sang - Layma):</strong> ${escapeHtml(rec.layer1Layma || "")}</div>
+        <div><strong>Đích đến (File gốc):</strong> ${escapeHtml(rec.originUrl || "")}</div>
+      `;
+      el.layersDetail.classList.add("show");
     }
 
     function normalizeUrl(input) {
@@ -1119,6 +1551,7 @@
     async function handleGenerate() {
       const name = el.itemName.value.trim();
       const rawUrl = el.originUrl.value.trim();
+      const autoVerify = el.autoVerifyToggle.checked;
 
       if (!name) {
         setStatus("Vui lòng nhập tên của mục.", "error");
@@ -1138,19 +1571,22 @@
 
       el.generateBtn.disabled = true;
       el.copyBtn.disabled = true;
+      el.checkCurrentBtn.disabled = true;
       el.openBtn.style.pointerEvents = "none";
       el.openBtn.style.opacity = "0.45";
       el.resultUrl.value = "";
       el.layersDetail.classList.remove("show");
+      setCheckBanner("");
       resetSteps();
 
       try {
-        // Lớp 1 (trong cùng): Layma bọc Link gốc
+        // Lớp 1 (trong cùng): Layma bọc Link gốc + tự kiểm tra
         el.step1.classList.add("active");
         setStatus("Đang tạo lớp 1/3 (Layma → Link gốc)...");
-        const layer1Layma = await shortenLayma(originUrl);
+        const r1 = await shortenLaymaVerified(originUrl, "Bước 1 (Layma trong)", autoVerify, setStatus);
+        const layer1Layma = r1.url;
         el.step1.classList.remove("active");
-        el.step1.classList.add("done");
+        el.step1.classList.add(r1.check.state === "unknown" ? "warn" : "done");
 
         // Lớp 2 (giữa): Link4m bọc Layma lớp 1
         el.step2.classList.add("active");
@@ -1164,29 +1600,14 @@
         setStatus("Đang chờ 2 giây trước khi tạo lớp 3/3 (Layma lần 2)...");
         await sleep(2000);
 
-        // Lớp 3 (ngoài cùng): Layma lần 2 bọc Link4m
+        // Lớp 3 (ngoài cùng): Layma lần 2 bọc Link4m + tự kiểm tra
         setStatus("Đang tạo lớp 3/3 (Layma ngoài → Link4m)...");
-        const finalLink = await shortenLayma(layer2Link4m);
+        const r3 = await shortenLaymaVerified(layer2Link4m, "Bước 3 (Layma ngoài)", autoVerify, setStatus);
+        const finalLink = r3.url;
         el.step3.classList.remove("active");
-        el.step3.classList.add("done");
+        el.step3.classList.add(r3.check.state === "unknown" ? "warn" : "done");
 
-        // Hiển thị thanh dưới
-        el.resultUrl.value = finalLink;
-        el.copyBtn.disabled = false;
-        el.openBtn.href = finalLink;
-        el.openBtn.style.pointerEvents = "auto";
-        el.openBtn.style.opacity = "1";
-
-        el.layersDetail.innerHTML = `
-          <div><strong>Lớp 1 (Khách bấm đầu tiên - Layma):</strong> ${escapeHtml(finalLink)}</div>
-          <div><strong>Lớp 2 (Chuyển sang - Link4m):</strong> ${escapeHtml(layer2Link4m)}</div>
-          <div><strong>Lớp 3 (Chuyển sang - Layma):</strong> ${escapeHtml(layer1Layma)}</div>
-          <div><strong>Đích đến (File gốc):</strong> ${escapeHtml(originUrl)}</div>
-        `;
-        el.layersDetail.classList.add("show");
-
-        // Lưu vào Firebase / LocalStorage
-        await saveRecord({
+        const saved = await saveRecord({
           name,
           originUrl,
           finalLink,
@@ -1196,6 +1617,21 @@
           createdAtMs: Date.now()
         });
 
+        displayOutputRecord(saved);
+
+        if (autoVerify) {
+          if (r1.check.state === "ok" && r3.check.state === "ok") {
+            const retryNote = (r1.attempts > 1 || r3.attempts > 1)
+              ? ` (đã tự thay link lỗi thành công)`
+              : "";
+            setCheckBanner(`✓ Đã kiểm tra cả 2 tầng Layma đều hoạt động tốt${retryNote}.`, "ok");
+            itemHealthMap.set(saved.id, { state: "ok", text: `✓ Cả 2 tầng Layma OK${retryNote}` });
+          } else if (r1.check.state === "unknown" || r3.check.state === "unknown") {
+            setCheckBanner("⚠ Đã tạo xong nhưng không thể tự kiểm tra do bị chặn CORS/Cloudflare. Nên dán Proxy riêng để kiểm tra chính xác.", "warn");
+          }
+        }
+
+        renderHistory();
         setStatus("Tạo link 3 lớp thành công và đã lưu vào Lịch sử!", "success");
         showToast("Đã tạo xong & lưu lịch sử!");
       } catch (err) {
@@ -1213,7 +1649,162 @@
     }
 
     // =========================================================================
-    // 6. HIỂN THỊ LỊCH SỬ & TIỆN ÍCH
+    // 6. KIỂM TRA & TỰ ĐỘNG THAY LINK LAYMA MỚI CHO MỤC ĐÃ TẠO
+    // =========================================================================
+    async function rebuildItemLayers(item, rebuildMode, onProgress) {
+      // rebuildMode: "outer_only" (chỉ thay Layma ngoài) | "full" (tạo lại cả 3 lớp từ gốc)
+      const autoVerify = el.autoVerifyToggle.checked;
+
+      if (rebuildMode === "outer_only" && item.layer2Link4m) {
+        onProgress("Layma lớp ngoài lỗi → Đang thay link Layma lớp ngoài mới...");
+        const r3 = await shortenLaymaVerified(item.layer2Link4m, "Layma ngoài mới", autoVerify, onProgress);
+        const patch = { finalLink: r3.url };
+        await updateRecord(item.id, patch);
+        return { ...item, ...patch, replacedType: "Layma ngoài" };
+      }
+
+      // Tạo lại toàn bộ 3 lớp từ link gốc (khi Layma trong lỗi hoặc đổi mới toàn bộ)
+      if (!item.originUrl) {
+        throw new Error("Không có link gốc để tạo lại.");
+      }
+
+      onProgress("Đang tạo lại Layma lớp trong mới (1/3)...");
+      const r1 = await shortenLaymaVerified(
+        appendCacheBuster(item.originUrl, 2),
+        "Layma trong mới",
+        autoVerify,
+        onProgress
+      );
+
+      onProgress("Đang bọc lại Link4m lớp giữa (2/3)...");
+      const layer2Link4m = await shortenLink4m(r1.url);
+
+      onProgress("Chờ 2 giây trước khi tạo Layma lớp ngoài mới...");
+      await sleep(2000);
+
+      onProgress("Đang tạo lại Layma lớp ngoài mới (3/3)...");
+      const r3 = await shortenLaymaVerified(layer2Link4m, "Layma ngoài mới", autoVerify, onProgress);
+
+      const patch = {
+        layer1Layma: r1.url,
+        layer2Link4m,
+        finalLink: r3.url
+      };
+      await updateRecord(item.id, patch);
+      return { ...item, ...patch, replacedType: "Trọn bộ 3 lớp" };
+    }
+
+    async function checkAndAutoFixRecord(item, { forceReplace = false, showOnMain = false } = {}) {
+      if (!item) return { status: "err", message: "Không tìm thấy mục" };
+
+      const report = (text, state = "busy") => {
+        itemHealthMap.set(item.id, { state, text });
+        renderHistory();
+        if (showOnMain) {
+          setCheckBanner(text, state === "ok" ? "ok" : state === "err" ? "err" : "warn");
+        }
+      };
+
+      try {
+        if (forceReplace) {
+          report("↻ Đang tạo link mới thay thế toàn bộ 3 lớp...", "warn");
+          const updated = await rebuildItemLayers(item, "full", (msg) => report("↻ " + msg, "warn"));
+          report(`↻ Đã thay link mới thành công (${updated.finalLink})`, "ok");
+          if (currentRecord && currentRecord.id === item.id) {
+            displayOutputRecord(updated);
+          }
+          showToast(`Đã thay link mới cho "${item.name}"!`);
+          return { status: "replaced", updated };
+        }
+
+        // Bước A: Kiểm tra Layma lớp trong (nếu có) — đây là tầng hay bị 404 nhất
+        let innerRes = { state: "ok", reason: "Không có dữ liệu lớp trong" };
+        if (item.layer1Layma) {
+          report("Đang kiểm tra Layma lớp trong...", "warn");
+          innerRes = await verifySingleLaymaLink(item.layer1Layma);
+        }
+
+        // Bước B: Kiểm tra Layma lớp ngoài
+        report("Đang kiểm tra Layma lớp ngoài...", "warn");
+        const outerRes = await verifySingleLaymaLink(item.finalLink);
+
+        // Nếu cả 2 đều OK
+        if (innerRes.state === "ok" && outerRes.state === "ok") {
+          const okText = "✓ Cả 2 tầng Layma đều hoạt động tốt (không lỗi 404).";
+          report(okText, "ok");
+          return { status: "ok" };
+        }
+
+        // Nếu lớp trong chết -> phải tạo lại cả 3 lớp
+        if (innerRes.state === "dead") {
+          report(`✕ Layma lớp trong lỗi (${innerRes.reason}) → Đang tự động thay link mới...`, "warn");
+          const updated = await rebuildItemLayers(item, "full", (msg) => report("↻ " + msg, "warn"));
+          report(`↻ Phát hiện lỗi lớp trong & đã tự thay link mới: ${updated.finalLink}`, "ok");
+          if (currentRecord && currentRecord.id === item.id) {
+            displayOutputRecord(updated);
+          }
+          showToast(`Đã tự thay link mới cho "${item.name}"!`);
+          return { status: "replaced", updated };
+        }
+
+        // Nếu chỉ lớp ngoài chết -> chỉ cần thay Layma lớp ngoài
+        if (outerRes.state === "dead") {
+          report(`✕ Layma lớp ngoài lỗi (${outerRes.reason}) → Đang tự động thay Layma ngoài mới...`, "warn");
+          const updated = await rebuildItemLayers(item, "outer_only", (msg) => report("↻ " + msg, "warn"));
+          report(`↻ Phát hiện lỗi lớp ngoài & đã tự thay link mới: ${updated.finalLink}`, "ok");
+          if (currentRecord && currentRecord.id === item.id) {
+            displayOutputRecord(updated);
+          }
+          showToast(`Đã tự thay link ngoài mới cho "${item.name}"!`);
+          return { status: "replaced", updated };
+        }
+
+        // Trường hợp unknown (bị CORS / Cloudflare chặn kiểm tra)
+        const reason = outerRes.state === "unknown" ? outerRes.reason : innerRes.reason;
+        report(`⚠ Không kiểm tra được tự động (${reason}). Bạn có thể bấm "Đổi mới" hoặc cài Proxy riêng.`, "warn");
+        return { status: "unknown" };
+      } catch (err) {
+        const msg = `✕ Lỗi khi thay link mới: ${err.message || err}`;
+        report(msg, "err");
+        showToast("Lỗi khi kiểm tra/thay link");
+        return { status: "err", message: msg };
+      }
+    }
+
+    async function handleCheckAllHistory() {
+      if (!historyItems.length) {
+        showToast("Chưa có link nào trong lịch sử");
+        return;
+      }
+
+      el.checkAllHistoryBtn.disabled = true;
+      const snapshot = [...historyItems];
+      let okCount = 0;
+      let replacedCount = 0;
+      let unknownCount = 0;
+      let errCount = 0;
+
+      try {
+        for (let i = 0; i < snapshot.length; i++) {
+          const item = snapshot[i];
+          el.checkAllHistoryBtn.textContent = `Đang kiểm tra ${i + 1}/${snapshot.length}: ${item.name.slice(0, 18)}...`;
+          const res = await checkAndAutoFixRecord(item, { forceReplace: false, showOnMain: currentRecord?.id === item.id });
+          if (res.status === "ok") okCount++;
+          else if (res.status === "replaced") replacedCount++;
+          else if (res.status === "unknown") unknownCount++;
+          else errCount++;
+          await sleep(400);
+        }
+
+        showToast(`Xong! Tốt: ${okCount} | Đã thay mới: ${replacedCount} | Khác: ${unknownCount + errCount}`);
+      } finally {
+        el.checkAllHistoryBtn.disabled = false;
+        el.checkAllHistoryBtn.textContent = "Kiểm tra tất cả Layma & tự thay link lỗi";
+      }
+    }
+
+    // =========================================================================
+    // 7. HIỂN THỊ LỊCH SỬ & TIỆN ÍCH
     // =========================================================================
     function escapeHtml(str = "") {
       return String(str)
@@ -1257,28 +1848,52 @@
       }
 
       el.historyList.innerHTML = filtered
-        .map(
-          (item) => `
-          <div class="history-item">
-            <div class="hi-top">
-              <div class="hi-name">${escapeHtml(item.name)}</div>
-              <div class="hi-time">${formatTime(item.createdAtMs)}</div>
+        .map((item) => {
+          const health = itemHealthMap.get(item.id);
+          const healthHtml = health
+            ? `<div class="hi-health ${escapeHtml(health.state === "busy" ? "warn" : health.state)}">${escapeHtml(health.text)}</div>`
+            : "";
+          const isBusy = health && health.state === "busy";
+          const updatedTag = item.updatedAtMs ? " (đã thay mới)" : "";
+
+          return `
+            <div class="history-item">
+              <div class="hi-top">
+                <div class="hi-name">${escapeHtml(item.name)}</div>
+                <div class="hi-time">${formatTime(item.updatedAtMs || item.createdAtMs)}${updatedTag}</div>
+              </div>
+              <a class="hi-link" href="${escapeHtml(item.finalLink)}" target="_blank" rel="noopener noreferrer">
+                ${escapeHtml(item.finalLink)}
+              </a>
+              <div class="hi-origin">Gốc: ${escapeHtml(item.originUrl)}</div>
+              ${healthHtml}
+              <div class="hi-actions">
+                <button class="btn-sm copy-hist" data-url="${escapeHtml(item.finalLink)}" type="button">Sao chép</button>
+                <button class="btn-sm chk check-hist" data-id="${escapeHtml(item.id)}" type="button" ${isBusy ? "disabled" : ""}>Kiểm tra</button>
+                <button class="btn-sm rep replace-hist" data-id="${escapeHtml(item.id)}" type="button" ${isBusy ? "disabled" : ""}>Đổi mới</button>
+                <button class="btn-sm del del-hist" data-id="${escapeHtml(item.id)}" type="button" ${isBusy ? "disabled" : ""}>Xoá</button>
+              </div>
             </div>
-            <a class="hi-link" href="${escapeHtml(item.finalLink)}" target="_blank" rel="noopener noreferrer">
-              ${escapeHtml(item.finalLink)}
-            </a>
-            <div class="hi-origin">Gốc: ${escapeHtml(item.originUrl)}</div>
-            <div class="hi-actions">
-              <button class="btn-sm copy-hist" data-url="${escapeHtml(item.finalLink)}" type="button">Sao chép</button>
-              <button class="btn-sm del del-hist" data-id="${escapeHtml(item.id)}" type="button">Xoá</button>
-            </div>
-          </div>
-        `
-        )
+          `;
+        })
         .join("");
 
       el.historyList.querySelectorAll(".copy-hist").forEach((btn) => {
         btn.addEventListener("click", () => copyText(btn.dataset.url));
+      });
+
+      el.historyList.querySelectorAll(".check-hist").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = historyItems.find((x) => x.id === btn.dataset.id);
+          if (item) checkAndAutoFixRecord(item, { forceReplace: false, showOnMain: currentRecord?.id === item.id });
+        });
+      });
+
+      el.historyList.querySelectorAll(".replace-hist").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = historyItems.find((x) => x.id === btn.dataset.id);
+          if (item) checkAndAutoFixRecord(item, { forceReplace: true, showOnMain: currentRecord?.id === item.id });
+        });
       });
 
       el.historyList.querySelectorAll(".del-hist").forEach((btn) => {
@@ -1307,7 +1922,7 @@
       el.toast.textContent = msg;
       el.toast.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2600);
+      toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2800);
     }
 
     function closeAllPopups() {
@@ -1335,12 +1950,22 @@
       if (e.key === "Enter") handleGenerate();
     });
     el.copyBtn.addEventListener("click", () => copyText(el.resultUrl.value));
+    el.checkCurrentBtn.addEventListener("click", async () => {
+      if (!currentRecord) return;
+      el.checkCurrentBtn.disabled = true;
+      try {
+        await checkAndAutoFixRecord(currentRecord, { forceReplace: false, showOnMain: true });
+      } finally {
+        el.checkCurrentBtn.disabled = false;
+      }
+    });
     el.openHistoryBtn.addEventListener("click", openHistory);
     el.closeHistoryBtn.addEventListener("click", closeAllPopups);
     el.openProxyBtn.addEventListener("click", openProxyModal);
     el.closeProxyBtn.addEventListener("click", closeAllPopups);
     el.overlay.addEventListener("click", closeAllPopups);
     el.searchHistory.addEventListener("input", renderHistory);
+    el.checkAllHistoryBtn.addEventListener("click", handleCheckAllHistory);
     el.clearAllBtn.addEventListener("click", clearAllRecords);
 
     el.saveProxyBtn.addEventListener("click", () => {
